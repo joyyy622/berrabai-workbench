@@ -2,6 +2,8 @@
 
 ## 当前运行方式
 
+2.0 分支只更新本机应用和文档。原有公开演示使用独立的静态构建。请勿将数据库、备份、模型服务或本机管理员接口对外开放。详见 [2.0 本机启动步骤](../README.md)。
+
 代码托管在 GitHub，公开演示已部署到 Cloudflare Pages，完整业务版仍在本机运行。完整业务版前后端由同一个 Python 服务提供；数据写入本机 SQLite，本地 AI 连接同机 Ollama。上传代码不会自动同步本机订单，也不会启动公开网站。
 
 ## Cloudflare Pages 的适用范围
@@ -26,6 +28,7 @@
 
 ```sh
 git pull --ff-only
+python3 -m pip install -r requirements.txt
 set -a
 source .env
 set +a

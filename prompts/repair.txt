@@ -1,0 +1,1 @@
+上次输出未通过校验。错误码为 {{validation_codes}}。允许引用 {{allowed_evidence_ids}}，允许复查指标 {{allowed_metrics}}。删除无证据支持的内容，按原约定重新返回完整 JSON。没有可靠发现时返回空数组。

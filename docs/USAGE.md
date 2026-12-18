@@ -2,12 +2,15 @@
 
 ## 启动
 
-需要 Python 3.9+ 和现代浏览器。运行服务无需额外 Python 包；Node.js 仅用于开发检查。
+本页主要介绍原工作台和手动启动。新版请先看 [2.0 操作指南](../莓莓兔2.0-使用说明.md)。需要 Python 3.9+ 和现代浏览器，Node.js 用于开发检查。
 
 下载或克隆仓库，进入项目根目录：
 
 ```sh
-cp .env.example .env
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+cp -n .env.example .env
 ```
 
 编辑 `.env`，将 `ADMIN_PASSWORD` 改为自己的密码，再在 macOS / Linux 终端执行：

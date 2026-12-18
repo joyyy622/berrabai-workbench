@@ -14,6 +14,8 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from catalog import import_catalog
+import weekly
+import local_agent
 from business import init_business, read_workspace, save_workspace, fetch_feed
 
 ROOT = Path(__file__).parent
@@ -36,6 +38,13 @@ def db():
 
 
 def init():
+    if DB.exists() and DB.stat().st_size:
+        with sqlite3.connect(DB) as src:
+            if not src.execute("SELECT 1 FROM sqlite_master WHERE name='weekly_log'").fetchone():
+                folder = DB.parent / "backups"
+                folder.mkdir(exist_ok=True)
+                with sqlite3.connect(folder / f"{DB.stem}-v1-{time.time_ns()}.sqlite3") as dest:
+                    src.backup(dest)
     with db() as c:
         c.executescript("""
         CREATE TABLE IF NOT EXISTS knowledge(id INTEGER PRIMARY KEY, title TEXT NOT NULL, content TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -54,6 +63,8 @@ def init():
             ])
         import_catalog(c)
         init_business(c)
+        c.commit()
+        weekly.migrate(c)
 
 
 def ai(messages, max_tokens=400):
@@ -94,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def body(self):
         n = int(self.headers.get("Content-Length", "0"))
-        if n > 8_000_000:
+        if n < 0 or n > (15_000_000 if self.path.startswith('/api/v2/') else 8_000_000):
             raise ValueError("内容过长")
         return json.loads(self.rfile.read(n) or b"{}")
 
@@ -103,6 +114,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             cookie.load(self.headers.get("Cookie", ""))
             token = cookie["session"].value
+            self.session_token = token
             expiry = SESSIONS.get(token, 0)
             return expiry > time.time()
         except (KeyError, ValueError):
@@ -149,6 +161,7 @@ class Handler(BaseHTTPRequestHandler):
         raw = file.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", (mimetypes.guess_type(str(file))[0] or "application/octet-stream") + "; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers(); self.wfile.write(raw)
 
@@ -163,9 +176,27 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(data={"ok": True}, cookie=f"session={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800")
             if path == "/api/logout":
                 cookie = SimpleCookie(); cookie.load(self.headers.get("Cookie", ""))
-                if "session" in cookie: SESSIONS.pop(cookie["session"].value, None)
+                if "session" in cookie:
+                    local_agent.snapshot(cookie["session"].value, clear=True)
+                    SESSIONS.pop(cookie["session"].value, None)
                 return self.send(data={"ok": True}, cookie="session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0")
             if not self.require_admin(): return
+            if path.startswith("/api/v2/"):
+                if path == "/api/v2/local-ask":
+                    return self.send(data=local_agent.ask(self.session_token, d))
+                if path == "/api/v2/forget":
+                    local_agent.snapshot(self.session_token, token=d.get("snapshot"), clear=True)
+                    return self.send(data={"ok":True})
+                try:
+                    with db() as c:
+                        result = weekly.dispatch(c, path[8:], d, ai)
+                    if path[8:]=="manual-preview" and result.get("candidates") and d.get("analysisV2"):
+                        result["suggested"]=local_agent.suggest_fields(result["candidates"])
+                    if path[8:] in ("manual-preview", "manual-book") and result.get("rows") and d.get("analysisV2") and not result.get("errors"):
+                        result["snapshot"] = local_agent.snapshot(self.session_token, book={k:v for k,v in result.items() if k not in ("books","duplicate","existing")})
+                    return self.send(data=result)
+                except weekly.Conflict as e:
+                    return self.send(409, {"error":str(e)})
             if path == "/api/business/state":
                 with db() as c: version=save_workspace(c,int(d.get("version",-1)),d.get("state"))
                 return self.send(data={"version":version})

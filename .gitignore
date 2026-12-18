@@ -23,6 +23,9 @@ uploads/
 *.log
 
 # Development artifacts
+.Rhistory
+.~*
+~$*
 __pycache__/
 *.py[cod]
 .venv/
@@ -40,3 +43,7 @@ dist/app.js
 
 # Generated Cloudflare Pages deployment output
 public-demo/
+.deps/
+!examples/weekly/orders.csv
+!examples/weekly/rules.csv
+!examples/weekly/agents.csv

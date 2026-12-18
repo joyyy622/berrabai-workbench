@@ -27,10 +27,19 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
+      - run: python -m pip install -r requirements.txt
       - name: Storage, feeds and service tests
         run: python -m unittest discover -s tests -v
       - name: JavaScript syntax and analytics tests
         run: |
           node --check dist/owner.js
+          node --check dist/weekly.js
+          node --check dist/manual.js
+          node --check dist/sales.js
+          node --check dist/compare.js
+          node --check dist/studio.js
+          node --check dist/portfolio.js
+          node --test tests/compare.test.cjs
+          node --check dist/journal.js
           node --check dist/catalog-data.js
           node --test tests/analytics.test.cjs
