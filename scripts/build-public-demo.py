@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'public-demo'
-FILES = ('index.html', 'owner.css', 'owner.js', 'catalog-data.js')
+FILES = ('public.html', 'owner.css', 'weekly.css', 'compare.js', 'sales.js', 'public-import.js', 'public.js')
 
 
 def build():
@@ -12,14 +12,8 @@ def build():
         shutil.rmtree(OUTPUT)
     OUTPUT.mkdir()
     for name in FILES:
-        shutil.copyfile(ROOT / 'dist' / name, OUTPUT / name)
-    entry = OUTPUT / 'index.html'
-    html = entry.read_text(encoding='utf-8')
-    marker = '<script src="catalog-data.js"></script>'
-    if marker not in html:
-        raise ValueError('Missing public demo entry script')
-    html = html.replace(marker, '<script>window.BERRABAI_PUBLIC_DEMO=true;</script>'+marker, 1)
-    entry.write_text(html, encoding='utf-8')
+        target = 'index.html' if name == 'public.html' else name
+        shutil.copyfile(ROOT / 'dist' / name, OUTPUT / target)
     (OUTPUT / '_headers').write_text('''/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

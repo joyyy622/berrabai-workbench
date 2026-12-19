@@ -13,9 +13,13 @@ class PublicBuildTests(unittest.TestCase):
             output = Path(temp) / 'public-demo'
             build.__globals__['OUTPUT'] = output
             build()
-            self.assertEqual({p.name for p in output.iterdir()}, {'index.html','owner.js','owner.css','catalog-data.js','_headers'})
-            self.assertIn('window.BERRABAI_PUBLIC_DEMO=true', (output/'index.html').read_text())
+            self.assertEqual({p.name for p in output.iterdir()}, {'index.html','owner.css','weekly.css','compare.js','sales.js','public-import.js','public.js','_headers'})
+            self.assertIn('莓莓兔 2.0', (output/'index.html').read_text())
             self.assertNotIn('BERRABAI_PUBLIC_DEMO=true', (root/'dist/index.html').read_text())
+            for asset in output.glob('*.js'):
+                text = asset.read_text()
+                for token in ('fetch(', '/api/', '127.0.0.1', 'XMLHttpRequest'):
+                    self.assertNotIn(token, text)
             headers = (output/'_headers').read_text()
             self.assertIn("connect-src 'self' https://cloudflareinsights.com", headers)
             self.assertIn('https://static.cloudflareinsights.com/beacon.min.js', headers)

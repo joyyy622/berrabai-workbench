@@ -1,10 +1,12 @@
 # Berrabai 2.0 · 莓莓兔经营工作台
 
+**[打开莓莓兔 2.0 在线工作台 ↗](https://berrabai-workbench.pages.dev/)**　无需登录，点「查看变化拆解」，切换自营渠道并勾选「两周各剔除最大一单」。
+
 一家小店本周多卖了一单，实付金额却减少了 3,922 元。是客单价变了，还是上周恰好有一笔大单？Berrabai 从订单明细出发，把这样的变化拆开，让店主能回到原表验证判断。
 
 这个例子来自模拟订单。项目面向每周复盘的小型电商团队，支持本机导入 Excel、核对退款、比较商品与渠道，并通过只读助手追问数据。
 
-**[2.0 使用指南](莓莓兔2.0-使用说明.md) · [分析流程与验证记录](docs/V2.md) · [商城台账与周报](周度工作台.md) · [旧版在线演示](https://berrabai-workbench.pages.dev/)**
+**[2.0 使用指南](莓莓兔2.0-使用说明.md) · [分析流程与验证记录](docs/V2.md) · [商城台账与周报](周度工作台.md)**
 
 ## 选择运行方式
 
@@ -12,7 +14,7 @@
 | --- | --- | --- |
 | 分析自己的表格 | 按下方步骤启动本机 2.0 | 自动识别、六页联动、订单档案、可选 Ollama |
 | 快速了解界面 | 下载仓库后直接打开 `dist/weekly.html` | 只读模拟数据，可查看明细和下载周报 |
-| 在线查看早期产品 | [Cloudflare Pages](https://berrabai-workbench.pages.dev/) | 旧版静态演示，访客使用各自的浏览器存储 |
+| 在线体验 2.0 | [Cloudflare Pages](https://berrabai-workbench.pages.dev/) | 免登录，六页联动、浏览器内导表、量价拆解和报告下载 |
 
 ![周度经营总览的只读示例，图中均为模拟数据](docs/images/weekly-preview.jpg)
 
@@ -21,7 +23,7 @@
 需要 Python 3.9 或以上版本。在新目录中执行以下命令。已有项目和历史订单时，请先阅读[备份与更新说明](docs/DEPLOYMENT.md)。
 
 ```sh
-git clone --branch codex/berrabai-v2 --single-branch https://github.com/joyyy622/berrabai-workbench.git
+git clone --branch main --single-branch https://github.com/joyyy622/berrabai-workbench.git
 cd berrabai-workbench
 /usr/bin/python3 -m pip install --target .deps -r requirements.txt
 ./启动莓莓兔.command

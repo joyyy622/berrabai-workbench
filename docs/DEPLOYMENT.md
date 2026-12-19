@@ -2,7 +2,7 @@
 
 ## 当前运行方式
 
-2.0 分支只更新本机应用和文档。原有公开演示使用独立的静态构建。请勿将数据库、备份、模型服务或本机管理员接口对外开放。详见 [2.0 本机启动步骤](../README.md)。
+2.0 包含本机应用和独立构建的在线体验版。请勿将数据库、备份、模型服务或本机管理员接口对外开放。详见 [2.0 本机启动步骤](../README.md)。
 
 代码托管在 GitHub，公开演示已部署到 Cloudflare Pages，完整业务版仍在本机运行。完整业务版前后端由同一个 Python 服务提供；数据写入本机 SQLite，本地 AI 连接同机 Ollama。上传代码不会自动同步本机订单，也不会启动公开网站。
 
@@ -57,7 +57,7 @@ python3 server.py
 
 ## Cloudflare Pages 公开演示版
 
-公开演示采用独立静态构建，不运行 Python、SQLite 或模型服务。访客数据保存在各自浏览器中；初次访问展示内置演示，导入订单时进入独立的个人工作区。首次访问的数据不会与导入的订单累加。
+公开演示采用独立静态构建，不运行 Python、SQLite 或模型服务。初始展示 59 笔模拟订单。导入 XLSX、CSV 或 TSV 后仅在当前页面内存中计算，刷新恢复示例。勾选状态使用浏览器存储。
 
 在 Cloudflare 控制台的 Workers & Pages 中，选择 Create application → Pages → Import an existing Git repository，授权 GitHub 仓库 `joyyy622/berrabai-workbench`，使用以下设置：
 
@@ -74,13 +74,13 @@ python3 server.py
 
 本地执行同一构建命令后，也可将 `public-demo` 目录内容打成 ZIP，在 Pages 的 Direct Upload 页面上传。Git 集成与直接上传是两种项目创建方式，本项目推荐 Git 集成以便持续更新。
 
-构建只复制四个前端文件及响应头配置，排除数据库、订单备份、密钥和 Python 服务。在线模式强制使用浏览器存储，不请求 `/api/*`；AI 自由问答与 RSS 获取需要完整业务服务，不包含在此静态演示中。
+构建只复制七个前端文件及响应头配置，排除数据库、订单备份、密钥和 Python 服务。在线模式强制使用浏览器存储，不请求 `/api/*`；AI 自由问答与 RSS 获取需要完整业务服务，不包含在此静态演示中。
 
 ## 当前公开演示
 
 生产网址：https://berrabai-workbench.pages.dev/
 
-已连接 GitHub 的 `main` 分支，启用自动构建。2026-11-26 已验证独立、未登录浏览器可直接打开总览与规则报告，不出现管理员登录或自由问答输入框。访客导入的数据保存在各自浏览器。
+已连接 GitHub 的 `main` 分支，启用自动构建。2026-11-26 已验证独立、未登录浏览器可直接打开总览与规则报告，不出现管理员登录或自由问答输入框。2.0 的访客导入只在当次页面内有效。
 
 若部署状态成功但访问 404，先检查 Build command 与 Build output directory 是否被留空。两项分别应为 `python3 scripts/build-public-demo.py` 和 `public-demo`；保存后需重新构建，原有部署不会自动改为新目录。
 

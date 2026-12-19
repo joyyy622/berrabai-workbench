@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>莓莓兔 2.0 · 经营灵感室</title>
+<link rel="stylesheet" href="owner.css">
+<link rel="stylesheet" href="weekly.css">
+<style>
+#info b{color:var(--berry);margin-right:12px}
+#controls{flex-wrap:wrap}
+#content,.page-head>*{min-width:0;overflow-wrap:anywhere}
+#content .focus-week{background:#fff1f5;border:1px solid #f1d9e3;border-radius:16px;padding:20px;margin:20px 0 8px}
+.focus-week>div{flex:1 1 340px}
+.focus-week b{color:var(--berry)}
+.focus-week p{font-size:14px;line-height:1.75;margin:6px 0 0}
+#pop .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:14px;margin:18px 0}
+.choices button{text-align:left;line-height:1.75;white-space:normal}
+.choices small{display:block}
+#question{margin:20px 0;line-height:1.8}
+@media(max-width:720px){
+  #nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}
+  #nav button{padding:8px 0;text-align:center;font-size:13px}
+  #nav button i{width:20px;font-size:16px}
+  .sidebar{padding:14px}
+  .topbar{gap:10px;padding:12px 0}
+  #controls button{padding:9px 12px;font-size:13px}
+  .page-head{margin:18px 0}
+  .book-stats .tile{padding:12px}
+  .page-head .row{width:100%;flex-wrap:wrap}
+  #salesPeriod{width:100%}
+}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="./">Berrabai<span>莓莓兔 · 经营灵感室</span></a>
+  <div class="side-caption">WEEKLY REVIEW　 ·　 2.0</div>
+  <nav id="nav" aria-label="经营分析"></nav>
+  <div class="sidebar-note"><span>✦</span><p>让每一份灵感<br>都有迹可循。</p><small>BERRABAI　 /　 2.0</small></div>
+</aside>
+<div class="workspace">
+  <header class="topbar">
+    <span id="info"></span>
+    <div class="row" id="controls">
+      <button class="soft" onclick="guide()">使用说明</button>
+      <button class="outline" onclick="useExample()">切换示例</button>
+      <button class="solid" onclick="choose()">导入订单</button>
+    </div>
+  </header>
+  <main id="content"></main>
+  <footer>莓莓兔经营灵感室　·　浏览器内计算　·　刷新后恢复模拟订单</footer>
+</div>
+<dialog id="pop" aria-labelledby="title">
+  <div class="modal-top"><h2 id="title"></h2><button class="icon-btn" aria-label="关闭" onclick="document.querySelector('dialog').close()">×</button></div>
+  <div id="inside"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="compare.js"></script>
+<script src="sales.js"></script>
+<script src="public-import.js"></script>
+<script src="public.js"></script>
+</body>
+</html>
